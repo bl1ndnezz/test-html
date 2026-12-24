@@ -13,7 +13,7 @@
   --red:#dc0b2c; --red-tab:#b40f17; --red-tab-border:#a00e14;
 }
 *{box-sizing:border-box}
-html{overflow-y:scroll}
+html{overflow-y:scroll;color-scheme:dark}
 ::-webkit-scrollbar{width:8px;background:#2c2c2c}
 ::-webkit-scrollbar-button{display:block;height:7.5px;background:#2c2c2c}
 ::-webkit-scrollbar-thumb{background:#9f9f9f;border-left:3px solid #2c2c2c}
@@ -117,6 +117,13 @@ button,input,select{font-family:inherit}
 .meta-row:last-child{margin-bottom:0}
 .meta-row b{font-family:'NimbusFace',Arial,sans-serif;font-size:13px;font-weight:bold;position:relative;left:-1px;top:3.26px}
 
+
+/* ---------- per-ticket PDF upload ---------- */
+.pdf-local{margin-top:14px;max-width:460px}
+.pdf-local label{display:block;font-size:11px;color:#aeb0b2;margin-bottom:6px}
+.pdf-local input[type=file]{display:block;max-width:100%;font-size:10px;color:#aaa;margin-bottom:6px}
+.pdf-local .note{font-size:10px;color:#777}
+
 /* ---------- demo badge ---------- */
 .badge{position:fixed;left:14px;bottom:7px;width:33px;height:33px}
 
@@ -189,8 +196,13 @@ button,input,select{font-family:inherit}
           <div class="event">Max Korzh</div>
           <div class="venue">Beşiktaş Stadyumu</div>
           <div class="ticket-rule"></div>
-          <button class="download">PDF Ticket Download</button>
+          <button class="download" data-demo-download>PDF Ticket Download</button>
           <div class="main-rule"></div>
+          <div class="pdf-local">
+            <label for="pdf1">PDF for first demo ticket (Seat 3):</label>
+            <input id="pdf1" type="file" accept=".pdf,application/pdf">
+            <div class="note" id="status1">No file selected for the first ticket.</div>
+          </div>
         </div>
         <div class="meta">
           <div class="meta-rows">
@@ -209,8 +221,13 @@ button,input,select{font-family:inherit}
           <div class="event">Max Korzh</div>
           <div class="venue">Beşiktaş Stadyumu</div>
           <div class="ticket-rule"></div>
-          <button class="download">PDF Ticket Download</button>
+          <button class="download" data-demo-download>PDF Ticket Download</button>
           <div class="main-rule"></div>
+          <div class="pdf-local">
+            <label for="pdf2">PDF for second demo ticket (Seat 4):</label>
+            <input id="pdf2" type="file" accept=".pdf,application/pdf">
+            <div class="note" id="status2">No file selected for the second ticket.</div>
+          </div>
         </div>
         <div class="meta">
           <div class="meta-rows">
@@ -228,5 +245,40 @@ button,input,select{font-family:inherit}
   </section>
 </main>
 <svg class="badge" viewBox="0 0 32 32"><circle cx="16" cy="16" r="15" fill="none" stroke="#ec222b" stroke-width="1.4"/><path d="M9 11h14v3a2 2 0 0 0 0 4v3H9v-3a2 2 0 0 0 0-4Z" fill="none" stroke="#ec222b" stroke-width="1.2"/><path d="M13 13.5h6M13 16h6M13 18.5h4" stroke="#ec222b" stroke-width="1"/><rect x="19" y="19" width="5" height="5" fill="#ec222b"/></svg>
+<script>
+(() => {
+ const configs = [
+   { picker: document.getElementById('pdf1'), status: document.getElementById('status1'), button: document.querySelectorAll('[data-demo-download]')[0], label: 'first ticket' },
+   { picker: document.getElementById('pdf2'), status: document.getElementById('status2'), button: document.querySelectorAll('[data-demo-download]')[1], label: 'second ticket' }
+ ];
+ configs.forEach(config => {
+   let chosen = null;
+   config.picker.addEventListener('change', () => {
+     chosen = config.picker.files && config.picker.files[0] ? config.picker.files[0] : null;
+     if (chosen && chosen.type !== 'application/pdf' && !chosen.name.toLowerCase().endsWith('.pdf')) {
+       chosen = null;
+       config.picker.value = '';
+       config.status.textContent = 'Please select a PDF file.';
+       return;
+     }
+     config.status.textContent = chosen ? `Selected: ${chosen.name}` : `No file selected for the ${config.label}.`;
+   });
+   config.button.addEventListener('click', () => {
+     if (!chosen) {
+       alert(`Select a PDF for the ${config.label} first.`);
+       return;
+     }
+     const url = URL.createObjectURL(chosen);
+     const a = document.createElement('a');
+     a.href = url;
+     a.download = chosen.name;
+     document.body.appendChild(a);
+     a.click();
+     a.remove();
+     setTimeout(() => URL.revokeObjectURL(url), 1200);
+   });
+ });
+})();
+</script>
 </body>
 </html>
